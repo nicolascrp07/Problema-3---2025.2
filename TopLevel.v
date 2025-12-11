@@ -31,7 +31,7 @@ module TopLevel (
         .Clock(CLK),
         .Reset(SYS_RST),
         .Level(KEY0P),  // Sinal em nível do botão
-        .Pulse(START)          // Pulso de 1 ciclo quando botão é pressionado
+        .Pulse(START)   // Pulso de 1 ciclo quando botão é pressionado
     );
     
     wire SG = SW[0];  // Sensor de garrafa
@@ -108,7 +108,7 @@ module TopLevel (
         .reset(SYS_RST),
         .ENABLE_ENCHIMENTO(enable_enchimento),
         .RV(rv),      // Para motor se reservatório vazio
-        .EV(EV),      // Para motor se segurança ativada
+        .EV(EV),      // Para motor se há garrafa na posição de enchimento
         .M(M)         // Saída para ligar motor
     );
     
@@ -144,9 +144,18 @@ module TopLevel (
         .DESCARTE(DESCARTEP),  // Sinal de garrafa reprovada
         .DSC(DSC),                  // Flag de descarte
         .GARRAFA_OK(garrafa_ok),    // Indica garrafa aprovada
-        .SC_PULSE(sc_pulse),        // Pulso de decisão tomada
+        .SC_PULSE(sc_level),        // Pulso de decisão tomada
         .FIM_INSPECAO(fim_inspecao)
     );
+
+    // Sinal de decisão tomada (com detecção de borda)
+	 wire sc_level;
+	 LevelToPulse detector_sc (
+		  .Clock(CLK),
+		  .Reset(SYS_RST),
+		  .Level(sc_level),
+		  .Pulse(sc_pulse)
+	 );
     
     // Contadores de produção (garrafas e dúzias)
     wire [3:0] cont_garrafas;   // Conta garrafas individuais (0-11)
